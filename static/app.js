@@ -11,7 +11,7 @@
 
   let meta, saved = [], shown = 0, timer, controller, firstRender = true;
   const state = {
-    city: "Jaipur", location: "Malviya Nagar", area_sqft: 1200, bhk: 3, bathrooms: 2,
+    city: "Jaipur", location: "Malviya Nagar", area_sqft: 1200, bhk: 3, bathrooms: 2, balconies: 1,
     condition: "Good", age_years: 5, floor: 3, furnishing: "Semi-furnished", parking: 1,
   };
 
@@ -39,8 +39,6 @@
 
   function buildStatic() {
     const L = meta.limits;
-    $("#bhkChips").innerHTML = Array.from({ length: L.bhk[1] - L.bhk[0] + 1 }, (_, i) => i + L.bhk[0]).map((n) =>
-      `<button type="button" class="chip" data-bhk="${n}" aria-pressed="${n === state.bhk}">${n} BHK</button>`).join("");
     $("#condCards").innerHTML = meta.conditions.map((c) =>
       `<button type="button" class="cond" data-c="${c}" aria-pressed="${c === state.condition}"><span class="em">${CONDITION_INFO[c][0]}</span><b>${c}</b><small>${CONDITION_INFO[c][1]}</small></button>`).join("");
     $("#furnSeg").innerHTML = meta.furnishing.map((f) =>
@@ -60,11 +58,12 @@
     ["#area", "#age", "#floor"].forEach((s) => setPct($(s)));
     document.querySelectorAll(".stepper").forEach((st) => {
       const key = st.dataset.key, [lo, hi] = meta.limits[key];
-      st.querySelector("output").textContent = state[key];
+      st.querySelector("input").value = state[key];
       st.querySelector('[data-d="-1"]').disabled = state[key] <= lo;
       st.querySelector('[data-d="1"]').disabled = state[key] >= hi;
     });
-    $("#summary").textContent = `${state.bhk} BHK · ${inr(state.area_sqft)} sq ft · ${state.location}, ${state.city}`;
+    const bal = state.balconies ? `${state.balconies} balcon${state.balconies > 1 ? "ies" : "y"}` : "no balcony";
+    $("#summary").textContent = `${state.bhk} BHK · ${bal} · ${inr(state.area_sqft)} sq ft · ${state.location}, ${state.city}`;
   }
 
   /* ---------- the house illustration ---------- */
@@ -96,6 +95,7 @@
     // windows and door
     const lit = (i) => s.furnishing === "Fully furnished" || (s.furnishing === "Semi-furnished" && i % 2 === 0);
     let wi = 0;
+    const spots = [];
     const winRow = (count, y, withDoor) => {
       const items = count + (withDoor ? 1 : 0), doorAt = Math.floor(items / 2), ww = Math.min(28, (w / items) * 0.58);
       let out = "", placed = 0;
@@ -105,6 +105,7 @@
           out += `<path d="M${x - 15} ${ground}V${ground - 38}a15 15 0 0 1 30 0V${ground}z" fill="#8D7BDA"/><circle cx="${x + 8}" cy="${ground - 26}" r="2.5" fill="#FFF0B3"/>`;
         } else {
           const on = lit(wi++);
+          spots.push([x, y, ww]);
           out += `<g><rect x="${x - ww / 2}" y="${y}" width="${ww}" height="${ww * 1.15}" rx="6" fill="${on ? "#FFE7A0" : "#EAF4FF"}" stroke="#fff" stroke-width="3"/>${on ? `<rect class="glow" x="${x - ww / 2}" y="${y}" width="${ww}" height="${ww * 1.15}" rx="6" fill="#FFD66B" opacity=".35"/>` : ""}<path d="M${x} ${y}v${ww * 1.15}M${x - ww / 2} ${y + ww * 0.57}h${ww}" stroke="#fff" stroke-width="2"/></g>`;
         }
         placed++;
@@ -113,6 +114,13 @@
     };
     if (two) svg += winRow(Math.floor(s.bhk / 2), top + 22, false) + winRow(Math.ceil(s.bhk / 2), top + 92, true);
     else svg += winRow(s.bhk, top + 28, true);
+
+    // balconies: railed ledges under windows, upper floor first
+    const order = two ? spots.slice(0, Math.floor(s.bhk / 2)).concat(spots.slice(Math.floor(s.bhk / 2))) : spots;
+    order.slice(0, s.balconies).forEach(([x, y, ww]) => {
+      const by = y + ww * 1.15 + 2, bw = ww + 12;
+      svg += `<rect x="${x - bw / 2}" y="${by}" width="${bw}" height="4" rx="2" fill="#8D7BDA"/><path d="M${x - bw / 2 + 2} ${by - 9}h${bw - 4}M${[0, 1, 2, 3, 4].map((i) => `${x - bw / 2 + 2 + (i * (bw - 4)) / 4} ${by - 9}v9`).join("M")}" stroke="#8D7BDA" stroke-width="1.5" fill="none"/><circle cx="${x + bw / 2 - 7}" cy="${by - 4}" r="3.5" fill="#A9E0C2"/>`;
+    });
 
     // condition details
     if (worn) {
@@ -216,14 +224,6 @@
       const b = e.target.closest("[data-loc]"); if (!b) return;
       state.location = b.dataset.loc; buildCity(); changed();
     });
-    $("#bhkChips").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-bhk]"); if (!b) return;
-      state.bhk = +b.dataset.bhk;
-      state.bathrooms = Math.min(Math.max(state.bathrooms, 1), meta.limits.bathrooms[1]);
-      state.parking = Math.min(state.parking, state.bhk);
-      document.querySelectorAll("#bhkChips .chip").forEach((c) => c.setAttribute("aria-pressed", c === b));
-      changed();
-    });
     $("#condCards").addEventListener("click", (e) => {
       const b = e.target.closest("[data-c]"); if (!b) return;
       state.condition = b.dataset.c;
@@ -240,6 +240,12 @@
       const b = e.target.closest("[data-d]"); if (!b) return;
       const [lo, hi] = meta.limits[st.dataset.key];
       state[st.dataset.key] = Math.min(hi, Math.max(lo, state[st.dataset.key] + +b.dataset.d));
+      changed();
+    }));
+    document.querySelectorAll(".stepper input").forEach((inp) => inp.addEventListener("change", () => {
+      const key = inp.closest(".stepper").dataset.key, [lo, hi] = meta.limits[key];
+      state[key] = Math.min(hi, Math.max(lo, Math.round(+inp.value || lo)));
+      if (key === "bhk") state.parking = Math.min(state.parking, state.bhk);
       changed();
     }));
     [["#area", "area_sqft"], ["#age", "age_years"], ["#floor", "floor"]].forEach(([sel, key]) =>

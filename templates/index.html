@@ -38,11 +38,15 @@
         <div class="row gap">
           <div>
             <p class="mini">Bedrooms</p>
-            <div class="chips" id="bhkChips" aria-label="BHK"></div>
+            <div class="stepper" data-key="bhk"><button type="button" data-d="-1" aria-label="Fewer bedrooms">−</button><input type="number" inputmode="numeric" value="3" aria-label="Bedrooms"><button type="button" data-d="1" aria-label="More bedrooms">+</button></div>
           </div>
           <div>
             <p class="mini">Bathrooms</p>
-            <div class="stepper" data-key="bathrooms"><button type="button" data-d="-1" aria-label="Fewer bathrooms">−</button><output>2</output><button type="button" data-d="1" aria-label="More bathrooms">+</button></div>
+            <div class="stepper" data-key="bathrooms"><button type="button" data-d="-1" aria-label="Fewer bathrooms">−</button><input type="number" inputmode="numeric" value="2" aria-label="Bathrooms"><button type="button" data-d="1" aria-label="More bathrooms">+</button></div>
+          </div>
+          <div>
+            <p class="mini">Balconies</p>
+            <div class="stepper" data-key="balconies"><button type="button" data-d="-1" aria-label="Fewer balconies">−</button><input type="number" inputmode="numeric" value="1" aria-label="Balconies"><button type="button" data-d="1" aria-label="More balconies">+</button></div>
           </div>
         </div>
       </fieldset>
@@ -65,7 +69,7 @@
           </div>
           <div>
             <p class="mini">Parking spots</p>
-            <div class="stepper" data-key="parking"><button type="button" data-d="-1" aria-label="Fewer parking spots">−</button><output>1</output><button type="button" data-d="1" aria-label="More parking spots">+</button></div>
+            <div class="stepper" data-key="parking"><button type="button" data-d="-1" aria-label="Fewer parking spots">−</button><input type="number" inputmode="numeric" value="1" aria-label="Parking spots"><button type="button" data-d="1" aria-label="More parking spots">+</button></div>
           </div>
         </div>
       </fieldset>

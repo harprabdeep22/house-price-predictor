@@ -71,7 +71,7 @@ def predict_price(features):
 def explain(features, price):
     """What-if explanation: how much each input moves the price vs. a typical home."""
     base = METRICS["baseline"]
-    labels = {"area_sqft": "Area", "bhk": "Bedrooms", "location": "Location", "condition": "Condition",
+    labels = {"area_sqft": "Area", "bhk": "Bedrooms", "balconies": "Balconies", "bathrooms": "Bathrooms", "location": "Location", "condition": "Condition",
               "age_years": "Property age", "furnishing": "Furnishing", "floor": "Floor"}
     impacts = []
     for key, label in labels.items():

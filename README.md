@@ -1,14 +1,15 @@
 # 🏡 Nestimate – House Price Predictor
 
-A supervised-learning project that estimates a home's price from its **area, BHK, location and condition** (plus age, floor, furnishing, bathrooms and parking). It ships with a trained regression model, a Flask API and an interactive, animated pastel website.
+A supervised-learning project that estimates a home's price from its **area, BHK, location and condition** (plus balconies, bathrooms, age, floor, furnishing and parking). It ships with a trained regression model, a Flask API and an interactive, animated pastel website.
 
 ![stack](https://img.shields.io/badge/python-3.10%2B-blue) ![ml](https://img.shields.io/badge/scikit--learn-regression-orange) ![license](https://img.shields.io/badge/license-MIT-green)
 
 ## Features
 
 **Website**
+- Custom bedrooms (1–10), bathrooms and balconies: use the +/− buttons or type any number.
 - Live price: the estimate updates as you change any detail (no submit button).
-- Animated house illustration that reflects your inputs: windows = BHK, size = area, wall colour and repair marks = condition, glowing windows = furnishing, garage = parking.
+- Animated house illustration that reflects your inputs: windows = bedrooms, railed balconies = balconies, size = area, wall colour and repair marks = condition, glowing windows = furnishing, garage = parking.
 - Count-up price with a likely range (about 80%) and price per sq ft.
 - "What shaped this price" chart: how much each input moved the estimate versus a typical home.
 - Save up to four estimates and click one to restore it.
@@ -100,10 +101,12 @@ Copy `.env.example` to `.env`. Never commit `.env`.
 
 ```json
 {
-  "area_sqft": 1200, "bhk": 3, "bathrooms": 2, "age_years": 5, "floor": 3, "parking": 1,
+  "area_sqft": 1200, "bhk": 3, "bathrooms": 2, "balconies": 1, "age_years": 5, "floor": 3, "parking": 1,
   "location": "Malviya Nagar", "condition": "Good", "furnishing": "Semi-furnished"
 }
 ```
+
+`bhk` accepts 1–10, `balconies` 0–6 and `bathrooms` 1–6.
 
 Returns `price_inr`, `low_inr`, `high_inr`, `price_per_sqft` and `factors`. Invalid input returns HTTP 400 with an `error` message.
 

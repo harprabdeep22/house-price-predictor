@@ -2,7 +2,7 @@ import pytest
 
 from app import app
 
-GOOD = {"area_sqft": 1200, "bhk": 3, "bathrooms": 2, "age_years": 5, "floor": 3, "parking": 1,
+GOOD = {"area_sqft": 1200, "bhk": 3, "bathrooms": 2, "balconies": 1, "age_years": 5, "floor": 3, "parking": 1,
         "location": "Malviya Nagar", "condition": "Good", "furnishing": "Semi-furnished"}
 
 
@@ -39,3 +39,13 @@ def test_invalid_input(client):
     assert client.post("/api/predict", json={**GOOD, "area_sqft": 10}).status_code == 400
     assert client.post("/api/predict", json={**GOOD, "location": "Nowhere"}).status_code == 400
     assert client.post("/api/predict", json={}).status_code == 400
+
+
+def test_custom_bedrooms_and_balconies(client):
+    few = client.post("/api/predict", json={**GOOD, "area_sqft": 4000, "bhk": 4}).json["price_inr"]
+    many = client.post("/api/predict", json={**GOOD, "area_sqft": 4000, "bhk": 8}).json["price_inr"]
+    assert many > few
+    none = client.post("/api/predict", json={**GOOD, "balconies": 0}).json["price_inr"]
+    lots = client.post("/api/predict", json={**GOOD, "balconies": 4}).json["price_inr"]
+    assert lots > none
+    assert client.post("/api/predict", json={**GOOD, "bhk": 11}).status_code == 400

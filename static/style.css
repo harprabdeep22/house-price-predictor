@@ -65,7 +65,9 @@ output { font-weight: 700; }
 .stepper button:hover { background: var(--mint); }
 .stepper button:active { transform: scale(.85); }
 .stepper button:disabled { opacity: .35; cursor: not-allowed; }
-.stepper output { min-width: 34px; text-align: center; }
+.stepper input { width: 44px; border: 0; background: transparent; text-align: center; font-weight: 700; -moz-appearance: textfield; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; border-radius: 10px; }
 
 /* condition cards */
 .conds { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }

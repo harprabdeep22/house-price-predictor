@@ -27,15 +27,16 @@ CONDITIONS = {
 
 FURNISHING = {"Unfurnished": 1.00, "Semi-furnished": 1.04, "Fully furnished": 1.09}
 
-NUMERIC = ["area_sqft", "bhk", "bathrooms", "age_years", "floor", "parking"]
+NUMERIC = ["area_sqft", "bhk", "bathrooms", "balconies", "age_years", "floor", "parking"]
 CATEGORICAL = ["location", "condition", "furnishing"]
 FEATURES = NUMERIC + CATEGORICAL
 TARGET = "price_inr"
 
 LIMITS = {
     "area_sqft": (300, 5000),
-    "bhk": (1, 5),
+    "bhk": (1, 10),
     "bathrooms": (1, 6),
+    "balconies": (0, 6),
     "age_years": (0, 40),
     "floor": (0, 25),
     "parking": (0, 3),
