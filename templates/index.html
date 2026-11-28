@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nestimate – House price estimator</title>
+  <meta name="description" content="Estimate a home's price from its area, BHK, location and condition.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <a class="brand" href="/" aria-label="Nestimate home"><span class="logo">🏡</span>Nestimate</a>
+    <p class="tag">Describe the home, watch the price update.</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel form" aria-label="Property details">
+      <h1>What does the home look like?</h1>
+
+      <fieldset class="block">
+        <legend>Where is it?</legend>
+        <div class="tabs" id="cityTabs" role="tablist" aria-label="City"></div>
+        <div class="chips" id="localityChips" aria-label="Locality"></div>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend>How big is it?</legend>
+        <div class="row">
+          <label for="area">Area</label>
+          <span class="numbox"><input id="areaNum" type="number" inputmode="numeric" aria-label="Area in square feet"><small>sq ft</small></span>
+        </div>
+        <input class="range" id="area" type="range" aria-label="Area slider">
+        <div class="row gap">
+          <div>
+            <p class="mini">Bedrooms</p>
+            <div class="chips" id="bhkChips" aria-label="BHK"></div>
+          </div>
+          <div>
+            <p class="mini">Bathrooms</p>
+            <div class="stepper" data-key="bathrooms"><button type="button" data-d="-1" aria-label="Fewer bathrooms">−</button><output>2</output><button type="button" data-d="1" aria-label="More bathrooms">+</button></div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend>What condition is it in?</legend>
+        <div class="conds" id="condCards"></div>
+      </fieldset>
+
+      <fieldset class="block">
+        <legend>A few more details</legend>
+        <div class="row"><label for="age">Property age</label><output id="ageOut"></output></div>
+        <input class="range" id="age" type="range">
+        <div class="row"><label for="floor">Floor</label><output id="floorOut"></output></div>
+        <input class="range" id="floor" type="range">
+        <div class="row gap">
+          <div>
+            <p class="mini">Furnishing</p>
+            <div class="seg" id="furnSeg" role="group" aria-label="Furnishing"></div>
+          </div>
+          <div>
+            <p class="mini">Parking spots</p>
+            <div class="stepper" data-key="parking"><button type="button" data-d="-1" aria-label="Fewer parking spots">−</button><output>1</output><button type="button" data-d="1" aria-label="More parking spots">+</button></div>
+          </div>
+        </div>
+      </fieldset>
+    </section>
+
+    <aside class="panel result" id="result" aria-live="polite">
+      <div class="scene">
+        <svg viewBox="0 0 440 300" role="img" aria-label="Illustration of your home">
+          <rect width="440" height="300" fill="#D6E8FF"/>
+          <circle class="sun" cx="365" cy="58" r="28" fill="#FFF0B3"/>
+          <g class="cloud c1"><ellipse cx="90" cy="60" rx="34" ry="14" fill="#fff"/><ellipse cx="112" cy="52" rx="22" ry="14" fill="#fff"/><ellipse cx="70" cy="54" rx="18" ry="11" fill="#fff"/></g>
+          <g class="cloud c2"><ellipse cx="250" cy="100" rx="26" ry="11" fill="#fff" opacity=".9"/><ellipse cx="266" cy="94" rx="16" ry="10" fill="#fff" opacity=".9"/></g>
+          <ellipse cx="220" cy="292" rx="300" ry="58" fill="#C8EFDD"/>
+          <g id="houseLayer"></g>
+        </svg>
+        <p class="summary" id="summary"></p>
+      </div>
+
+      <div class="price" id="priceCard">
+        <p class="mini">Estimated price</p>
+        <p class="big" id="price"><span class="cur">₹</span><span id="priceNum">–</span><span class="unit" id="priceUnit"></span></p>
+        <p class="range-line" id="rangeLine">&nbsp;</p>
+        <p class="persq" id="perSq">&nbsp;</p>
+        <p class="err" id="err" hidden></p>
+      </div>
+
+      <div class="factors">
+        <h2>What shaped this price</h2>
+        <p class="mini">Compared with a typical home in our data</p>
+        <ul id="factorList"></ul>
+      </div>
+
+      <div class="save">
+        <button type="button" class="btn" id="saveBtn">Save this estimate</button>
+        <ul class="saved" id="savedList" aria-label="Saved estimates"></ul>
+      </div>
+
+      <p class="foot" id="foot"></p>
+    </aside>
+  </main>
+
+  <div class="minibar" id="miniBar" aria-hidden="true"><span>Estimated price</span><b id="miniPrice">–</b></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
